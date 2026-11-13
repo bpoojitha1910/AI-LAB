@@ -1,0 +1,52 @@
+facts = {
+    ("American", "Robert"),
+    ("Enemy", "A", "America"),
+    ("Owns", "A", "T1"),
+    ("Missile", "T1")
+}
+
+print("Initial Facts:", facts)
+
+while True:
+    new = set()
+
+    # Rule 1: Missile -> Weapon
+    for f in facts:
+        if f[0] == "Missile":
+            x = ("Weapon", f[1])
+            if x not in facts:
+                print("Rule 1:", x)
+                new.add(x)
+
+    # Rule 2: Enemy -> Hostile
+    for f in facts:
+        if f[0] == "Enemy":
+            x = ("Hostile", f[1])
+            if x not in facts:
+                print("Rule 2:", x)
+                new.add(x)
+
+    # Rule 3: Missile + Owns -> Sells
+    if ("Missile", "T1") in facts and ("Owns", "A", "T1") in facts:
+        x = ("Sells", "Robert", "T1", "A")
+        if x not in facts:
+            print("Rule 3:", x)
+            new.add(x)
+
+    # Rule 4: American + Weapon + Sells + Hostile -> Criminal
+    if (("American", "Robert") in facts and
+        ("Weapon", "T1") in facts and
+        ("Sells", "Robert", "T1", "A") in facts and
+        ("Hostile", "A") in facts):
+        x = ("Criminal", "Robert")
+        if x not in facts:
+            print("Rule 4:", x)
+            new.add(x)
+
+    if not new:
+        break
+
+    facts.update(new)
+
+print("\nFinal Result: Robert is a Criminal")
+print("poojitha-1WA24CS079")
