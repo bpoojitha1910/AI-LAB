@@ -1,0 +1,110 @@
+def is_variable(term):
+    """Variables are single lowercase letters (e.g., x, y, z, w, g, k)."""
+    return isinstance(term, str) and len(term) == 1 and term.islower()
+
+
+def substitute(clause, subst):
+    """Apply variable substitutions to all literals in a clause."""
+    new_clause = []
+    for literal in clause:
+        pred = literal[0]
+        args = [subst.get(arg, arg) for arg in literal[1:]]
+        new_clause.append((pred, *args))
+    return new_clause
+
+
+def unify(args1, args2):
+    """Unify two lists of arguments and return a substitution dictionary."""
+    if len(args1) != len(args2):
+        return None
+    subst = {}
+    for a1, a2 in zip(args1, args2):
+        a1 = subst.get(a1, a1)
+        a2 = subst.get(a2, a2)
+        if a1 == a2:
+            continue
+        elif is_variable(a1):
+            subst[a1] = a2
+        elif is_variable(a2):
+            subst[a2] = a1
+        else:
+            return None 
+    return subst
+
+
+def negate_predicate(pred):
+    """Return the complementary predicate name."""
+    return pred[1:] if pred.startswith("~") else "~" + pred
+
+
+def resolve(ci, cj):
+    """Resolve two clauses and return the new clause and substitution used."""
+    for lit1 in ci:
+        for lit2 in cj:
+            if lit1[0] == negate_predicate(lit2[0]):
+                subst = unify(lit1[1:], lit2[1:])
+                if subst is not None:
+                    rem1 = [l for l in ci if l != lit1]
+                    rem2 = [l for l in cj if l != lit2]
+                    resolvent = list(dict.fromkeys(substitute(rem1 + rem2, subst)))
+                    return resolvent, subst
+    return None, None
+
+
+def format_clause(clause):
+    """Format a clause cleanly for printing."""
+    if not clause:
+        return "{ } (Empty Clause)"
+    return " V ".join(f"{lit[0]}({', '.join(lit[1:])})" for lit in clause)
+
+
+def fol_resolution(kb, negated_goal):
+    """Perform resolution refutation starting from the negated goal."""
+    current_clause = negated_goal
+    print(f"Initial Negated Goal: {format_clause(current_clause)}\n")
+
+    step = 1
+    while True:
+        resolved_in_step = False
+        for kb_clause in kb:
+            resolvent, subst = resolve(current_clause, kb_clause)
+            if resolvent is not None:
+                print(f"Step {step}:")
+                print(f"  Current : {format_clause(current_clause)}")
+                print(f"  With KB : {format_clause(kb_clause)}")
+                print(f"  Subst   : {subst if subst else 'None'}")
+                print(f"  Result  : {format_clause(resolvent)}\n")
+
+                if len(resolvent) == 0:
+                    print("Contradiction reached! Hence proved: likes(John, Peanuts).")
+                    return True
+
+                current_clause = resolvent
+                resolved_in_step = True
+                step += 1
+                break
+
+        if not resolved_in_step:
+            print("Cannot resolve further. Proof failed.")
+            return False
+
+
+
+knowledge_base = [
+    [("~food", "x"), ("likes", "John", "x")],               
+    [("food", "Apple")],                                     
+    [("food", "vegetables")],                                
+    [("~eats", "y", "z"), ("killed", "y"), ("food", "z")],   
+    [("eats", "Anil", "Peanuts")],                           
+    [("alive", "Anil")],                                     
+    [("~eats", "Anil", "w"), ("eats", "Harry", "w")],        
+    [("killed", "g"), ("alive", "g")],                       
+    [("~alive", "k"), ("~killed", "k")],                     
+]
+
+
+negated_query = [("~likes", "John", "Peanuts")]
+
+
+fol_resolution(knowledge_base, negated_query)
+print("Name:poojitha\t USN: 1WA24CS079")
