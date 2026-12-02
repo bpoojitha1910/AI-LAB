@@ -1,3 +1,4 @@
+print("poojitha-1WA24CS079")
 def pl_true(sentence, model):
     P = model['P']
     Q = model['Q']
@@ -86,3 +87,4 @@ queries = ["R", "R->P", "Q->R"]
 for query in queries:
     result = tt_entails(kb, query)
     print("KB entails", query, ":", result)
+    
