@@ -1,3 +1,5 @@
+
+print("poojitha-1WA24CS079")
 from itertools import combinations
 
 def cost(state):
@@ -41,4 +43,5 @@ while True:
     state = best[3]
     step += 1
     print("Selected state:", tuple(state))
-    print("poojitha-1WA24CS079")
+    print()
+    
