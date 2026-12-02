@@ -1,0 +1,82 @@
+import math
+
+# Tree represented as a dictionary: {Node_Name: [Children] or Leaf_Value}
+game_tree = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F', 'G'],
+    'D': ['H', 'I'],
+    'E': ['J', 'K'],
+    'F': ['L', 'M'],
+    'G': ['N', 'O'],
+    # Leaf values from Slide 4
+    'H': 10, 'I': 9, 'J': 14, 'K': 18,
+    'L': 5,  'M': 4, 'N': 50, 'O': 3
+}
+
+pruned_edges = []
+
+def is_terminal(node):
+    return isinstance(game_tree[node], int)
+
+def max_value(node, alpha, beta):
+    if is_terminal(node):
+        return game_tree[node], [f"{node}({game_tree[node]})"]
+    
+    v = -math.inf
+    best_path = []
+    children = game_tree[node]
+    
+    for i, child in enumerate(children):
+        child_val, child_path = min_value(child, alpha, beta)
+        
+        if child_val > v:
+            v = child_val
+            best_path = [node] + child_path
+            
+        if v >= beta:
+            # Record pruned edges clearly using node names
+            for remaining_child in children[i + 1:]:
+                pruned_edges.append(f"{node} -> {remaining_child}")
+            return v, best_path
+            
+        alpha = max(alpha, v)
+        
+    return v, best_path
+
+def min_value(node, alpha, beta):
+    if is_terminal(node):
+        return game_tree[node], [f"{node}({game_tree[node]})"]
+    
+    v = math.inf
+    best_path = []
+    children = game_tree[node]
+    
+    for i, child in enumerate(children):
+        child_val, child_path = max_value(child, alpha, beta)
+        
+        if child_val < v:
+            v = child_val
+            best_path = [node] + child_path
+            
+        if v <= alpha:
+            # Record pruned edges clearly using node names
+            for remaining_child in children[i + 1:]:
+                pruned_edges.append(f"{node} -> {remaining_child}")
+            return v, best_path
+            
+        beta = min(beta, v)
+        
+    return v, best_path
+
+# Run the algorithm starting at Root 'A'
+if __name__ == "__main__":
+    optimal_value, optimal_path = max_value('A', -math.inf, math.inf)
+    
+    print(f"Optimal Root Value (A): {optimal_value}")
+    print(f"Optimal Path: {' -> '.join(optimal_path)}")
+    print("\nPruned Paths (Cutoffs):")
+    for edge in pruned_edges:
+        print(f" - {edge}")
+
+    print("poojitha-1WA24CS079")
